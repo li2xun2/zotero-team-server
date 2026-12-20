@@ -77,6 +77,23 @@ AI 客户端 → 团队 MCP 服务（鉴权） → Zotero Web API → ZotPrime
 
 参见 [`docs/team-mcp.md`](docs/team-mcp.md)。
 
+## Web 登录页
+
+团队仓库提供一个品牌化登录页模板：
+
+```text
+web/login/
+  index.html
+  styles.css
+  config.js
+  app.js
+  README.md
+```
+
+它和当前 ZotPrime dataserver 的 API 区分开：dataserver 的 `/login` 目前只返回 `Nothing to see here.`，没有现成 Web 登录界面。该模板需要同源的 ZotPrime2 portal 或自定义认证网关才能真正登录。接入方式和安全约束见 [`web/login/README.md`](web/login/README.md)。
+
+![Zotero Team Server login preview](web/login/preview.png)
+
 ## 团队工作流
 
 1. 团队负责人确定研究问题、目标会议和贡献；

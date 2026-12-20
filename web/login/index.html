@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Zotero Team Server — Sign in</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="login-shell">
+    <section class="brand-panel" aria-label="About Zotero Team Server">
+      <div class="brand-glow brand-glow-a" aria-hidden="true"></div>
+      <div class="brand-glow brand-glow-b" aria-hidden="true"></div>
+
+      <div class="brand-top">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img">
+            <path d="M10 16c8-4 15-4 22 0v34c-7-4-14-4-22 0V16Z"/>
+            <path d="M54 16c-8-4-15-4-22 0v34c7-4 14-4 22 0V16Z"/>
+            <path d="M21 25h11M21 33h11M32 25h11M32 33h11"/>
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow">Research Library</p>
+          <h1 id="team-name">Zotero Team Server</h1>
+        </div>
+      </div>
+
+      <div class="brand-copy">
+        <p class="lede">Shared literature. Grounded AI.<br>Research that stays in your team.</p>
+        <ul class="feature-list">
+          <li>
+            <span class="check" aria-hidden="true">✓</span>
+            <span>Company-hosted Zotero library and attachments</span>
+          </li>
+          <li>
+            <span class="check" aria-hidden="true">✓</span>
+            <span>Shared collections, reviews and role-based access</span>
+          </li>
+          <li>
+            <span class="check" aria-hidden="true">✓</span>
+            <span>Local MCP for grounded reading, notes and citations</span>
+          </li>
+          <li>
+            <span class="check" aria-hidden="true">✓</span>
+            <span>Backups and an auditable research workflow</span>
+          </li>
+        </ul>
+      </div>
+
+      <p class="brand-footer">Self-hosted on your team infrastructure · No third-party tracking</p>
+    </section>
+
+    <section class="form-panel">
+      <div class="form-card">
+        <div class="card-head">
+          <div class="mobile-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="img">
+              <path d="M10 16c8-4 15-4 22 0v34c-7-4-14-4-22 0V16Z"/>
+              <path d="M54 16c-8-4-15-4-22 0v34c7-4 14-4 22 0V16Z"/>
+              <path d="M21 25h11M21 33h11M32 25h11M32 33h11"/>
+            </svg>
+          </div>
+          <p class="kicker">Welcome back</p>
+          <h2>Sign in to your workspace</h2>
+          <p class="sub">Use your team account to open the shared library.</p>
+        </div>
+
+        <div id="error" class="error" role="alert" aria-live="polite" hidden></div>
+
+        <form id="login-form" novalidate>
+          <label for="username">Username or email</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/>
+              <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+            </svg>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="name@company.com" required>
+          </div>
+
+          <div class="label-row">
+            <label for="password">Password</label>
+            <span class="hint">Case-sensitive</span>
+          </div>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="10" width="14" height="10" rx="2"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            </svg>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button id="toggle-password" class="toggle-password" type="button" aria-label="Show password">Show</button>
+          </div>
+
+          <div class="form-row">
+            <label class="checkbox">
+              <input id="remember" type="checkbox">
+              <span>Remember this device</span>
+            </label>
+          </div>
+
+          <button id="submit" class="primary" type="submit">
+            <span class="button-label">Sign in</span>
+            <span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <div id="sso-wrap" class="sso-wrap" hidden>
+          <div class="divider"><span>or</span></div>
+          <button id="sso" class="secondary" type="button">Continue with SSO</button>
+        </div>
+
+        <p id="support" class="support">Need access? Contact your team administrator.</p>
+        <p class="privacy">Your session is managed by your organization. No credentials are stored in this page.</p>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <p class="noscript">JavaScript is required to sign in. Enable JavaScript and reload this page.</p>
+  </noscript>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
