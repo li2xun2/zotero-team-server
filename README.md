@@ -61,7 +61,7 @@
 
 普通成员只在 Zotero 客户端登录；账号和团队角色由服务端控制台管理。客户端登录窗只负责认证，不负责选择角色。
 
-启用方式、初始登录、2FA、角色模型和排错见 [`docs/admin-console.md`](docs/admin-console.md)。
+控制台登录页和 2FA 页的品牌化主题在 [`web/admin-login/`](web/admin-login/)；启用方式、初始登录、2FA、角色模型和排错见 [`docs/admin-console.md`](docs/admin-console.md)。
 
 ## MCP 品类
 

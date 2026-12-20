@@ -17,6 +17,20 @@ It is a Laravel web application that talks to the ZotPrime dataserver using the 
 
 The upstream admin UI currently exposes **admin/member** as Zotero group roles. Zotero does not provide a per-user read-only role at this level; read-only access is controlled by group library settings or by using a separate read-only group. Do not present the login dialog as a role selector.
 
+## Branded login pages
+
+The repository includes a replacement Blade theme for the console's `/login` and `/2fa` pages:
+
+```text
+web/admin-login/
+  login.blade.php
+  2fa.blade.php
+  admin-login.css
+  preview.png
+```
+
+It keeps the existing CSRF, honeypot, error and 2FA fields. Deployment and mount instructions are in [`web/admin-login/README.md`](../web/admin-login/README.md).
+
 ## Login and identity model
 
 - The **admin UI account** is a server operator account configured by `WEBADMIN_USERNAME` / `WEBADMIN_PASSWORD` (bcrypt) in the server `.env`.
