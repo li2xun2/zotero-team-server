@@ -10,6 +10,7 @@
 | Backups | Company backup target | Protect and test restore |
 | AI prompts and retrieved excerpts | Depends on model endpoint | External API may leave company network |
 | Agent logs/traces | Client or team MCP service | Define retention/access |
+| Admin console credentials and 2FA secret | Server `.env`, `admin-data` volume | Restricted to administrators; back up encrypted |
 
 “Data is on the company server” is not the same as “no data leaves the company.” Define this explicitly for your organization.
 
@@ -29,6 +30,7 @@ If all research content must stay on company infrastructure, prefer a locally ho
 ## Access and roles
 
 - Use company SSO/OIDC where available.
+- Keep the ZotPrime Admin console on a LAN/VPN-only port and protect it with 2FA.
 - Separate admin, librarian, researcher and reviewer roles.
 - Do not share one service token across the whole team.
 - Revoke access and rotate tokens during offboarding.

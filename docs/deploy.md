@@ -22,7 +22,18 @@ This is a checklist and reference sequence, not a turnkey installer. ZotPrime im
 
 Upstream links are in [`UPSTREAM.md`](../UPSTREAM.md).
 
-## 3. Team library
+## 3. Server control console
+
+1. Deploy ZotPrime Admin from the upstream `admin` profile.
+2. Set `WEBADMIN_USERNAME`, a bcrypt `WEBADMIN_PASSWORD`, `APP_KEY`, `API_SUPER_TOKEN` and the admin `APP_URL` in the server environment. Keep these out of Git.
+3. Publish the admin console on a dedicated LAN/VPN port; do not expose it publicly.
+4. Restrict the console to administrators and enable 2FA. Record the 2FA recovery secret in the organization's secret manager.
+5. Use the console to create Zotero users, create the team group and add members as `admin` or `member`.
+6. Verify a normal member can log in from the client but cannot perform admin-only actions.
+
+See [`admin-console.md`](admin-console.md).
+
+## 4. Team library
 
 1. Create an admin account and at least one team group.
 2. Create collections such as `Team Library/AI文献调研` and a staging subcollection.
@@ -30,7 +41,7 @@ Upstream links are in [`UPSTREAM.md`](../UPSTREAM.md).
 4. Test that a non-admin member can see the group library but cannot change admin-only settings.
 5. Record the configured library ID and collection IDs in private internal documentation.
 
-## 4. Zotero client
+## 5. Zotero client
 
 - Use a ZotPrime-compatible client or managed configuration that points metadata sync at the company server.
 - Configure WebDAV/attachment storage if used.
@@ -38,7 +49,7 @@ Upstream links are in [`UPSTREAM.md`](../UPSTREAM.md).
 - Decide whether client builds are centrally distributed or updated from upstream.
 - Do not put a personal profile, personal notes or personal tokens into this repository.
 
-## 5. MCP
+## 6. MCP
 
 Choose one:
 
@@ -53,13 +64,13 @@ For the local option:
 4. Run the repository health script.
 5. Rotate tokens when a member leaves.
 
-## 6. Skills and workflow
+## 7. Skills and workflow
 
 - Copy the team skills into the Zotero plugin skill directory.
 - Set the team collection and tag conventions in private documentation.
 - Test the complete flow: search → candidate review → import → classification → reading note → evidence table → citation check.
 
-## 7. Backup and recovery
+## 8. Backup and recovery
 
 - Back up the database, MinIO/object storage, configuration and encryption keys.
 - Store backups off the primary volume.
@@ -67,9 +78,9 @@ For the local option:
 - Define retention and deletion policy.
 - Test a recovery by a second administrator, not only by the person who created the backup.
 
-## 8. Go-live checklist
+## 9. Go-live checklist
 
-- [ ] No public access to database, MinIO, Redis or MCP
+- [ ] No public access to database, MinIO, Redis, admin console or MCP
 - [ ] TLS certificate and renewal working
 - [ ] Admin account protected
 - [ ] Member permissions tested

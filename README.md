@@ -48,6 +48,21 @@
 
 详细清单见 [`docs/deploy.md`](docs/deploy.md)，架构见 [`docs/architecture.md`](docs/architecture.md)。
 
+## 服务端控制台
+
+团队版使用 **ZotPrime Admin** 作为服务端控制台：
+
+- 创建 Zotero 账号；
+- 禁用/启用/删除账号；
+- 创建群组；
+- 添加/移除群组成员；
+- 分配群组角色 `admin` / `member`；
+- 管理存储配额。
+
+普通成员只在 Zotero 客户端登录；账号和团队角色由服务端控制台管理。客户端登录窗只负责认证，不负责选择角色。
+
+启用方式、初始登录、2FA、角色模型和排错见 [`docs/admin-console.md`](docs/admin-console.md)。
+
 ## MCP 品类
 
 按能力分类，不按客户端重复造服务器；详见 [`docs/mcp-categories.md`](docs/mcp-categories.md)。

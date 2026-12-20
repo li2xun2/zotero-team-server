@@ -10,9 +10,11 @@
         ┌────────────────────────┴────────────────────────┐
         │                                                 │
   ZotPrime dataserver                              Zotero WebDAV
-  (Zotero metadata API)                            (attachment storage)
+  (metadata API)                                   (attachments)
         │                                                 │
-   Database (MariaDB/PostgreSQL)                     MinIO / storage
+  ZotPrime Admin (account/role console)            MinIO / storage
+        │
+   Database (MariaDB/PostgreSQL)
         │
   Redis / Memcached / Elasticsearch
 
@@ -28,6 +30,7 @@ Member workstation
 For a company-owned deployment, plan for:
 
 - Zotero-compatible metadata server (ZotPrime dataserver);
+- ZotPrime Admin account/role console (optional profile, recommended for teams);
 - relational database;
 - attachment/object storage (MinIO or equivalent) and WebDAV;
 - reverse proxy with TLS;
