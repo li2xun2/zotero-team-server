@@ -123,6 +123,17 @@ client/login-ui/
 
 它把客户端中原本两个 `Services.prompt.prompt` 原生输入框替换为完整的 XUL/HTML 登录窗口，保留原有 `startLoginSession` / `checkLoginSession` 认证链路。接入方式和打包步骤见 [`client/login-ui/README.md`](client/login-ui/README.md)。
 
+## 全文优先
+
+文献归类完成不等于全文齐全。进入阅读和写作前，必须做一次 `hasPdf:false` 审计：
+
+- 已用 MCP 的 `library_search` / `library_import` 支持审计与挂载；
+- 缺失 PDF 按“Zotero Find Available PDF → 出版社 OA → Unpaywall/OpenAlex → arXiv → 作者/机构库 → 会议官网 → 图书馆”的顺序查找；
+- 找到后挂到原条目，不重复创建题录；
+- 确认无法合法获取时，才提出同方向替代论文，并人工确认。
+
+流程见 [`docs/fulltext-acquisition.md`](docs/fulltext-acquisition.md)，Agent 规则见 [`skills/full-text-acquisition.md`](skills/full-text-acquisition.md)。
+
 ## 团队工作流
 
 1. 团队负责人确定研究问题、目标会议和贡献；
