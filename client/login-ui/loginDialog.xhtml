@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="chrome://zotero/content/loginDialog.css" type="text/css"?>
+<window xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        id="zotero-login-dialog"
+        title="登录 Zotero Team Server"
+        width="760"
+        height="560"
+        style="display: flex; background: #f3f7f9;"
+        onload="ZoteroLoginDialog.init();">
+  <script src="chrome://zotero/content/loginDialog.js"/>
+
+  <html:div id="login-root">
+    <html:div class="brand-panel">
+      <html:div class="brand-top">
+        <html:div class="brand-mark" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+            <path d="M10 16c8-4 15-4 22 0v34c-7-4-14-4-22 0V16Z"/>
+            <path d="M54 16c-8-4-15-4-22 0v34c7-4 14-4 22 0V16Z"/>
+            <path d="M21 25h11M21 33h11M32 25h11M32 33h11"/>
+          </svg>
+        </html:div>
+        <html:div>
+          <html:div class="eyebrow">RESEARCH LIBRARY</html:div>
+          <html:div class="brand-title">Zotero Team Server</html:div>
+        </html:div>
+      </html:div>
+
+      <html:div class="brand-copy">
+        <html:div class="lede">共享文献。<html:br/>可信 AI。<html:br/>研究资料留在团队。</html:div>
+        <html:ul class="feature-list">
+          <html:li class="feature">统一的团队文献库与 PDF</html:li>
+          <html:li class="feature">共享集合、审阅与权限</html:li>
+          <html:li class="feature">本地 MCP 辅助阅读与写作</html:li>
+        </html:ul>
+      </html:div>
+
+      <html:div class="brand-footer">托管在团队基础设施 · 不依赖第三方跟踪</html:div>
+    </html:div>
+
+    <html:div class="form-panel">
+      <html:div class="form-card">
+        <html:div class="kicker">WELCOME BACK</html:div>
+        <html:h2 class="form-title">登录团队文献工作区</html:h2>
+        <html:p class="sub">使用你的团队账号继续阅读、整理和写作。</html:p>
+
+        <html:div id="error" class="error" role="alert"></html:div>
+
+        <html:form id="login-form" novalidate="novalidate">
+          <html:label class="field-label" for="username">用户名或邮箱</html:label>
+          <html:div class="input-wrap">
+            <html:input id="username" name="username" type="text" autocomplete="username" placeholder="name@company.com"/>
+          </html:div>
+
+          <html:div class="label-row">
+            <html:label class="field-label" for="password">密码</html:label>
+          </html:div>
+          <html:div class="input-wrap">
+            <html:input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码"/>
+            <html:button id="toggle-password" class="toggle-password" type="button">显示</html:button>
+          </html:div>
+
+          <html:div class="button-row">
+            <html:button id="cancel" class="secondary" type="button">取消</html:button>
+            <html:button id="submit" class="primary" type="submit">登录 <html:span aria-hidden="true">→</html:span></html:button>
+          </html:div>
+        </html:form>
+
+        <html:p class="support">账号由团队管理员创建。登录信息只发送到团队服务器。</html:p>
+      </html:div>
+    </html:div>
+  </html:div>
+</window>

@@ -94,6 +94,20 @@ web/login/
 
 ![Zotero Team Server login preview](web/login/preview.png)
 
+## 客户端登录窗
+
+团队版还需要受管 Zotero 客户端配合。自定义客户端里的登录窗补丁在：
+
+```text
+client/login-ui/
+  loginDialog.xhtml
+  loginDialog.css
+  loginDialog.js
+  README.md
+```
+
+它把客户端中原本两个 `Services.prompt.prompt` 原生输入框替换为完整的 XUL/HTML 登录窗口，保留原有 `startLoginSession` / `checkLoginSession` 认证链路。接入方式和打包步骤见 [`client/login-ui/README.md`](client/login-ui/README.md)。
+
 ## 团队工作流
 
 1. 团队负责人确定研究问题、目标会议和贡献；
