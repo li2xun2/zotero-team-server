@@ -170,6 +170,10 @@ client/login-ui/
 - 团队中央 MCP 必须有独立鉴权，不能共享个人 token；
 - 定期测试恢复，而不是只做备份。
 
+## 已知兼容问题：Zotero 10 `lastRead`
+
+Zotero 10 会在 My Library 的 PDF 附件上传 JSON 中写入 `lastRead`，而 ZotPrime 3.2.0 dataserver 会以 `Invalid property 'lastRead'` 拒绝。该问题表现为反复 400、`Made no progress during upload`。当前自定义客户端补丁会在上传前移除该字段；代价是阅读时间戳不跨设备同步。详见 [`docs/lastread-compat.md`](docs/lastread-compat.md)。
+
 ## 上游与许可
 
 本仓库内容使用 MIT License。Zotero、ZotPrime 和插件遵循各自上游许可；本仓库不重新分发第三方二进制。详见 [`UPSTREAM.md`](UPSTREAM.md)。
