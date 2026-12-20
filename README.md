@@ -172,7 +172,9 @@ client/login-ui/
 
 ## 已知兼容问题：Zotero 10 `lastRead`
 
-Zotero 10 会在 My Library 的 PDF 附件上传 JSON 中写入 `lastRead`，而 ZotPrime 3.2.0 dataserver 会以 `Invalid property 'lastRead'` 拒绝。该问题表现为反复 400、`Made no progress during upload`。当前自定义客户端补丁会在上传前移除该字段；代价是阅读时间戳不跨设备同步。详见 [`docs/lastread-compat.md`](docs/lastread-compat.md)。
+Zotero 10 会在 My Library 的 PDF 附件上传 JSON 中写入 `lastRead`，而 ZotPrime 3.2.0 自带 dataserver 会以 `Invalid property 'lastRead'` 拒绝。该问题表现为反复 400、`Made no progress during upload`。
+
+服务端已回移植上游 `lastRead` 支持：增加 `itemAttachments.lastRead` 列、模型保存/校验/返回，并恢复客户端原始上传逻辑。详见 [`docs/lastread-compat.md`](docs/lastread-compat.md) 和 [`server-patches/lastread/`](server-patches/lastread/)。
 
 ## 上游与许可
 

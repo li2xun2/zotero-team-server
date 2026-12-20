@@ -19,44 +19,58 @@ Zotero may retry the same item repeatedly.
 
 ## Cause
 
-Zotero 10 stores a reading timestamp on PDF attachments and includes it in the attachment upload JSON as `lastRead`. The ZotPrime 3.2.0 dataserver validates item properties against the Zotero item-field schema and rejects unknown properties, so the upload fails with HTTP 400.
+Zotero 10 stores a reading timestamp on PDF attachments and includes it in the attachment upload JSON as `lastRead`. ZotPrime 3.2.0 ships an older dataserver that validates item properties against a schema that does not include `lastRead`, so the upload fails with HTTP 400.
 
 This is not caused by the Zotero Admin console, the MCP server, or the custom login UI.
 
-## Workaround in this deployment
+## Server-side resolution
 
-The custom client patch removes the `lastRead` assignment from the item JSON that is uploaded. The relevant source is:
+The correct fix is server-side support for `lastRead`, not repeated client-side clearing.
 
-```text
-app/omni_extract/chrome/content/zotero/xpcom/data/item.js
-```
+This deployment backported the upstream Zotero dataserver support:
 
-Inside `Zotero.Item.prototype.toJSON`, the following block is removed:
+- `604fb14 Add lastRead attachment property`
+- `29aa20d Fix lastRead not being saved for new items and make it clearable`
 
-```js
-if (this.libraryID == Zotero.Libraries.userLibraryID && this.attachmentLastRead) {
-    obj.lastRead = this.attachmentLastRead;
-}
-```
+The backport adds:
 
-All other item fields and sync behavior remain intact. The update is packaged back into `app/omni.ja`; restart Zotero after replacing it.
+1. `itemAttachments.lastRead` column and index in both Zotero shards.
+2. `model/Item.inc.php` support for loading, saving, clearing and returning `lastRead`.
+3. `model/Items.inc.php` validation and assignment for user-library attachments.
+4. A compatibility gate removal so `lastRead` is returned even while the server schema header is still 41 (the client is schema 44).
 
-After applying the patch:
+The patched files are deployed from the dataserver data mount and copied into the model directory by the dataserver entrypoint, so a normal container restart preserves the fix.
 
-1. Clear any item currently stuck with `lastRead` (optional after the patch).
-2. Trigger a My Library sync.
-3. To test the fix, set `attachmentLastRead` on an attachment and sync again.
-4. Confirm the dataserver no longer writes `Invalid property 'lastRead'` to its logs.
+The custom client's temporary workaround was removed; the original `lastRead` upload behavior is restored.
 
-## Trade-off
+## Verification
 
-The server still does not support or store `lastRead`, so this patch does not sync reading timestamps across devices. It prevents the retry/error loop and lets the rest of the item sync normally.
+- Both shards have `itemAttachments.lastRead`.
+- A test attachment (`<ITEM_KEY>`) successfully wrote a timestamp and synced.
+- The server database stored a non-null `lastRead`.
+- MCP health check passed with 19 tools.
+- No new `Invalid property 'lastRead'` server error logs appeared.
+- A PDF attachment missing `contentType` was separately repaired.
 
-If synchronized reading timestamps are required, use a dataserver version that supports `lastRead`, or add server-side support for the field. Do not remove this client workaround while the server still rejects the property.
+## Updating
 
-## Upgrades
+A future ZotPrime/dataserver image that already contains upstream `lastRead` support can replace this backport. When upgrading:
 
-A Zotero client update may overwrite `omni.ja` and remove the patch. Reapply it after an update and retest sync. The same applies if a future ZotPrime image adds support; at that point the client workaround may be removed.
+1. Back up the dataserver model files and `entrypoint.patched.sh`.
+2. Confirm the new image has `lastRead` in `Item.inc.php` and `Items.inc.php`.
+3. Run the database migration for every Zotero shard.
+4. Remove the entrypoint copy step only after confirming native support.
+5. Retest a PDF read + sync round trip.
+
+If the dataserver image is recreated from a compose definition, preserve the existing custom bind mounts and entrypoint; do not replace the running custom dataserver blindly.
+
+## Backport artifacts
+
+See [`server-patches/lastread/`](../server-patches/lastread/):
+
+- upstream patch for `Item.inc.php` and `Items.inc.php`
+- SQL migration for the two tested shards
+- deployment notes
 
 ## Not a role or account problem
 

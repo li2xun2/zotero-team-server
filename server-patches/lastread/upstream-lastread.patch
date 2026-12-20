@@ -1,0 +1,203 @@
+diff --git a/model/Item.inc.php b/model/Item.inc.php
+index 5a18090..b225829 100644
+--- a/model/Item.inc.php
++++ b/model/Item.inc.php
+@@ -60,6 +60,7 @@ class Zotero_Item extends Zotero_DataObject {
+ 		'filename' => null,
+ 		'storageModTime' => null,
+ 		'storageHash' => null,
++		'lastRead' => null,
+ 	);
+ 	
+ 	private $annotationData = [
+@@ -150,6 +151,7 @@ class Zotero_Item extends Zotero_DataObject {
+ 			case 'attachmentPath':
+ 			case 'attachmentStorageModTime':
+ 			case 'attachmentStorageHash':
++			case 'attachmentLastRead':
+ 				// Strip 'attachment'
+ 				$field = substr($field, 10);
+ 				$field[0] = strtolower($field[0]);
+@@ -205,6 +207,7 @@ class Zotero_Item extends Zotero_DataObject {
+ 			case 'attachmentStorageHash':
+ 			case 'attachmentPath':
+ 			case 'attachmentFilename':
++			case 'attachmentLastRead':
+ 				$field = substr($field, 10);
+ 				$field[0] = strtolower($field[0]);
+ 				return $this->setAttachmentField($field, $val);
+@@ -1380,8 +1383,8 @@ class Zotero_Item extends Zotero_DataObject {
+ 				// Attachment
+ 				if ($this->isAttachment()) {
+ 					$sql = "INSERT INTO itemAttachments "
+-						. "(itemID, sourceItemID, linkMode, mimeType, charsetID, path, storageModTime, storageHash) "
+-						. "VALUES (?,?,?,?,?,?,?,?)";
++						. "(itemID, sourceItemID, linkMode, mimeType, charsetID, path, storageModTime, storageHash, lastRead) "
++						. "VALUES (?,?,?,?,?,?,?,?,?)";
+ 					$isEmbeddedImage = $this->attachmentLinkMode == 'embedded_image';
+ 					
+ 					$parent = $this->getSource();
+@@ -1430,7 +1433,8 @@ class Zotero_Item extends Zotero_DataObject {
+ 					$path = $this->attachmentPath;
+ 					$storageModTime = $this->attachmentStorageModTime;
+ 					$storageHash = $this->attachmentStorageHash;
+-					
++					$lastRead = $this->attachmentLastRead;
++
+ 					$bindParams = array(
+ 						$itemID,
+ 						$parent ? $parent : null,
+@@ -1439,7 +1443,8 @@ class Zotero_Item extends Zotero_DataObject {
+ 						$charsetID ? $charsetID : null,
+ 						$path ? $path : '',
+ 						$storageModTime ? $storageModTime : null,
+-						$storageHash ? $storageHash : null
++						$storageHash ? $storageHash : null,
++						$lastRead ? $lastRead : null
+ 					);
+ 					Zotero_DB::query($sql, $bindParams, $shardID);
+ 				}
+@@ -1961,9 +1966,10 @@ class Zotero_Item extends Zotero_DataObject {
+ 							charsetID,
+ 							path,
+ 							storageModTime,
+-							storageHash
++							storageHash,
++							lastRead
+ 						)
+-						VALUES (?,?,?,?,?,?,?,?)
++						VALUES (?,?,?,?,?,?,?,?,?)
+ 						ON DUPLICATE KEY UPDATE
+ 							sourceItemID=VALUES(sourceItemID),
+ 							linkMode=VALUES(linkMode),
+@@ -1971,7 +1977,8 @@ class Zotero_Item extends Zotero_DataObject {
+ 							charsetID=VALUES(charsetID),
+ 							path=VALUES(path),
+ 							storageModTime=VALUES(storageModTime),
+-							storageHash=VALUES(storageHash)";
++							storageHash=VALUES(storageHash),
++							lastRead=VALUES(lastRead)";
+ 					$parent = $this->getSource();
+ 					if ($parent) {
+ 						$parentItem = Zotero_Items::get($this->_libraryID, $parent);
+@@ -2002,7 +2009,8 @@ class Zotero_Item extends Zotero_DataObject {
+ 					$path = $this->attachmentPath;
+ 					$storageModTime = $this->attachmentStorageModTime;
+ 					$storageHash = $this->attachmentStorageHash;
+-					
++					$lastRead = $this->attachmentLastRead;
++
+ 					$bindParams = array(
+ 						$this->_id,
+ 						$parent ? $parent : null,
+@@ -2011,7 +2019,8 @@ class Zotero_Item extends Zotero_DataObject {
+ 						$charsetID ? $charsetID : null,
+ 						$path ? $path : '',
+ 						$storageModTime ? $storageModTime : null,
+-						$storageHash ? $storageHash : null
++						$storageHash ? $storageHash : null,
++						$lastRead ? $lastRead : null
+ 					);
+ 					Zotero_DB::query($sql, $bindParams, $shardID);
+ 					
+@@ -2045,6 +2054,7 @@ class Zotero_Item extends Zotero_DataObject {
+ 						. "(itemID, parentItemID, `type`, authorName, text, comment, color, pageLabel, sortIndex, position) "
+ 						. "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+ 						. "ON DUPLICATE KEY UPDATE "
++						. "parentItemID=VALUES(parentItemID), "
+ 						. "authorName=VALUES(authorName), "
+ 						. "text=VALUES(text), "
+ 						. "comment=VALUES(comment), "
+@@ -3209,6 +3219,7 @@ class Zotero_Item extends Zotero_DataObject {
+ 			
+ 			case 'storageModTime':
+ 			case 'storageHash':
++			case 'lastRead':
+ 				$defaultType = 'null';
+ 				break;
+ 			
+@@ -3216,7 +3227,10 @@ class Zotero_Item extends Zotero_DataObject {
+ 				throw new Exception("Invalid field '$field'");
+ 		}
+ 		
+-		if ($this->attachmentData[$field] !== null) {
++		// If the value was explicitly set to null (e.g., clearing lastRead), the changed
++		// flag distinguishes that from the initial null (meaning "not yet loaded from DB")
++		if ($this->attachmentData[$field] !== null
++				|| !empty($this->changed['attachmentData'][$field])) {
+ 			return $this->attachmentData[$field];
+ 		}
+ 		
+@@ -3258,6 +3272,7 @@ class Zotero_Item extends Zotero_DataObject {
+ 			case 'storageHash':
+ 			case 'path':
+ 			case 'filename':
++			case 'lastRead':
+ 				$fieldCap = ucwords($field);
+ 				break;
+ 				
+@@ -3290,6 +3305,7 @@ class Zotero_Item extends Zotero_DataObject {
+ 			// Default to null
+ 			case 'storageModTime':
+ 			case 'storageHash':
++			case 'lastRead':
+ 				if (!$val) {
+ 					$val = null;
+ 				}
+@@ -4686,6 +4702,14 @@ class Zotero_Item extends Zotero_DataObject {
+ 					$arr['path'] = Zotero_Attachments::decodeRelativeDescriptorString($val);
+ 				}
+ 			}
++
++			// Only include lastRead for user library items with schema version >= 42
++			$val = $this->attachmentLastRead;
++			if ($val
++					&& (!$schemaVersion || $schemaVersion >= 42)
++					&& Zotero_Libraries::getType($this->libraryID) == 'user') {
++				$arr['lastRead'] = $val;
++			}
+ 		}
+ 		
+ 		if ($this->isAnnotation()) {
+diff --git a/model/Items.inc.php b/model/Items.inc.php
+index 2d4239b..511dcd2 100644
+--- a/model/Items.inc.php
++++ b/model/Items.inc.php
+@@ -1842,7 +1842,11 @@ class Zotero_Items {
+ 					}
+ 					$item->attachmentStorageModTime = $val;
+ 					break;
+-				
++
++				case 'lastRead':
++					$item->attachmentLastRead = $val !== "" ? $val : null;
++					break;
++
+ 				//
+ 				// Annotation properties
+ 				//
+@@ -2435,7 +2439,23 @@ class Zotero_Items {
+ 						}
+ 					}
+ 					break;
+-				
++
++				case 'lastRead':
++					if ($itemType != 'attachment') {
++						throw new Exception("'$key' is valid only for attachment items", Z_ERROR_INVALID_INPUT);
++					}
++					if (Zotero_Libraries::getType($libraryID) != 'user') {
++						throw new Exception("'$key' is valid only for user library items", Z_ERROR_INVALID_INPUT);
++					}
++					// Allow empty string as a way to clear the value
++					if ($val === "" || $val === false) {
++						$val = null;
++					}
++					if ($val !== null && !is_int($val)) {
++						throw new Exception("'$key' must be a Unix timestamp integer", Z_ERROR_INVALID_INPUT);
++					}
++					break;
++
+ 				// Annotation properties
+ 				case 'annotationType':
+ 				case 'annotationAuthorName':
