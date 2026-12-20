@@ -1,0 +1,48 @@
+{
+  "updated": "2026-12-20",
+  "team_server": "ZotPrime 3.2.0 (reference tested)",
+  "zotero_client": "10.0.6 (tested; check your ZotPrime-compatible build)",
+  "note": "Reference versions for the workflow. Upstream images, plugins and client builds change; test compatibility before deployment.",
+  "zotero_plugins": [
+    {
+      "id": "zotero-llm@github.com.yilewang",
+      "name": "LLM for Zotero",
+      "version": "3.9.23",
+      "role": "AI reading, Agent, built-in MCP, MinerU",
+      "compat": "6.999-9999.*",
+      "source": "https://github.com/yilewang/llm-for-zotero"
+    },
+    {
+      "id": "Knowledge4Zotero@windingwind.com",
+      "name": "Better Notes for Zotero",
+      "version": "3.3.6",
+      "role": "Notes, templates, export",
+      "compat": "8.0-beta.21-10.99.99",
+      "source": "https://github.com/windingwind/zotero-better-notes"
+    },
+    {
+      "id": "better-bibtex@iris-advies.com",
+      "name": "Better BibTeX for Zotero",
+      "version": "9.0.81",
+      "role": "Citation keys, BibTeX, LaTeX/Overleaf",
+      "compat": "8.0.1-11.*",
+      "source": "https://github.com/retorquere/zotero-better-bibtex"
+    },
+    {
+      "id": "zoteropdftranslate@euclpts.com",
+      "name": "Translate for Zotero",
+      "version": "2.4.8",
+      "role": "PDF and selected-text translation",
+      "compat": "7.9.9-10.9.9",
+      "source": "https://github.com/windingwind/zotero-pdf-translate"
+    },
+    {
+      "id": "zoterostyle@polygon.org",
+      "name": "Ethereal Style",
+      "version": "6.1.7",
+      "role": "Reading progress, status columns, relation graphs",
+      "compat": "6.999-10.*",
+      "source": "https://github.com/MuiseDestiny/zotero-style"
+    }
+  ]
+}
