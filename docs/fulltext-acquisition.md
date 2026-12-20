@@ -60,23 +60,30 @@ Semantic:   https://api.semanticscholar.org/graph/v1/paper/DOI:<DOI>?fields=titl
 
 ## 5. 挂载到原条目
 
-找到合法 PDF 后：
+找到合法 PDF 后，用 Zotero 的附件 API 挂到已有父条目：
 
-```json
-{
-  "kind": "files",
-  "filePaths": ["<LOCAL_PDF_PATH>"],
-  "activeItemId": "<EXISTING_PARENT_ITEM_ID>",
-  "libraryID": "<TARGET_LIBRARY_ID>"
-}
+```js
+(async () => {
+  const parent = await Zotero.Items.getAsync(<EXISTING_PARENT_ITEM_ID>);
+  if (!parent) throw new Error("parent not found");
+  const att = await Zotero.Attachments.importFromFile({
+    file: "<LOCAL_PDF_PATH>",
+    parentItemID: <EXISTING_PARENT_ITEM_ID>
+  });
+  env.recordCreatedItem(att);
+  return "attached";
+})()
 ```
+
+不要用 `library_import(kind=files)` 把文件挂到已有父条目：在当前插件里它会新建独立条目，而不是创建子附件。
 
 关键点：
 
-- 必须挂到已有父条目；
-- 不重复创建题录；
+- 必须用 `Zotero.Items.getAsync()` 加载父条目；
+- 必须挂到已有父条目，不重复创建题录；
 - 导入前核对标题、作者、年份、DOI；
-- 导入后检查 PDF 是正文，不是摘要页或 landing page。
+- 导入后检查 PDF 是正文，不是摘要页或 landing page；
+- 用 `library_read` 的 `attachments` section 确认父子关系。
 
 ## 6. 验证和标注
 

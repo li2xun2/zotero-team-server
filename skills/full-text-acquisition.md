@@ -79,22 +79,39 @@ For the user's layout/figure/experiment-design use case, also check the PDF visu
 
 ## Step 5: Attach to the existing item
 
-Use `library_import` with local files and the existing parent item:
+**Do not use `library_import(kind=files)` to attach to an existing parent.** In the current plugin it imports the file as a new standalone item in My Library, not as a child attachment. Use a privileged `zotero_script` instead:
 
-```json
-{
-  "kind": "files",
-  "filePaths": ["<LOCAL_PDF_PATH>"],
-  "activeItemId": "<EXISTING_PARENT_ITEM_ID>",
-  "libraryID": "<TARGET_LIBRARY_ID>"
-}
+```js
+(async () => {
+  const parent = await Zotero.Items.getAsync(<PARENT_ITEM_ID>);
+  if (!parent) throw new Error("parent item not found");
+  if (parent.libraryID !== <TARGET_LIBRARY_ID>) {
+    throw new Error("parent is not in the target library");
+  }
+
+  if (!parent.getAttachments().some(a => a.attachmentContentType === "application/pdf")) {
+    const att = await Zotero.Attachments.importFromFile({
+      file: "<LOCAL_PDF_PATH>",
+      parentItemID: <PARENT_ITEM_ID>
+    });
+    env.recordCreatedItem(att);
+  }
+
+  env.snapshot(parent);
+  parent.addTag("PDF:有");
+  await parent.saveTx();
+  return "attached";
+})()
 ```
 
-- `activeItemId` must point to the existing parent item, not create a new bibliographic record.
-- Import one item at a time when the MCP tool does not support multiple parent items.
-- The file is a temporary local path; keep it until the import is confirmed.
-- Remove temp downloads after successful import.
-- If the tool or client rejects the attachment, fall back to Zotero's "Attach Stored Copy of File" and verify the parent item.
+Important details:
+
+- Use `Zotero.Items.getAsync()`, not `Zotero.Items.get()`, when loading a parent by ID.
+- `Zotero.Attachments.importFromFile()` creates a child attachment when `parentItemID` is provided.
+- Call `env.recordCreatedItem(att)` for the created attachment and `env.snapshot(parent)` before mutating the parent.
+- Verify with `library_read({ sections: ["attachments"] })` after the script.
+- Do not create duplicate PDF attachments if a valid PDF already exists.
+- If the script API is unavailable, use Zotero's **Attach Stored Copy of File** and verify the parent item.
 
 ## Step 6: Update metadata/status
 
